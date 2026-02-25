@@ -1,0 +1,177 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ER Diagram - Personnel Evaluation System</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 20px;
+        background: #fff;
+        font-family: sans-serif;
+      }
+      h1 {
+        text-align: center;
+        font-size: 22px;
+        margin-bottom: 10px;
+      }
+      #diagram {
+        display: flex;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>ER Diagram — ระบบประเมินบุคลากร (Personnel Evaluation System)</h1>
+    <div id="diagram">
+      <pre class="mermaid">
+erDiagram
+    vocational_categories {
+        INT id PK
+        VARCHAR code UK
+        VARCHAR name_th
+    }
+
+    vocational_fields {
+        VARCHAR code PK
+        VARCHAR name_th
+        INT category_id FK
+    }
+
+    org_groups {
+        INT id PK
+        VARCHAR code UK
+        VARCHAR name_th
+    }
+
+    departments {
+        INT id PK
+        VARCHAR code UK
+        VARCHAR name_th
+        INT category_id FK
+        INT org_group_id FK
+    }
+
+    dept_fields {
+        INT dept_id PK_FK
+        VARCHAR field_code PK_FK
+    }
+
+    users {
+        BIGINT id PK
+        VARCHAR email UK
+        VARCHAR password_hash
+        VARCHAR name_th
+        ENUM role
+        ENUM status
+        INT department_id FK
+        INT org_group_id FK
+    }
+
+    evaluation_periods {
+        BIGINT id PK
+        VARCHAR code UK
+        VARCHAR name_th
+        INT buddhist_year
+        DATE start_date
+        DATE end_date
+        TINYINT is_active
+    }
+
+    evaluation_topics {
+        BIGINT id PK
+        VARCHAR code UK
+        VARCHAR title_th
+        DECIMAL weight
+        TINYINT active
+    }
+
+    indicators {
+        BIGINT id PK
+        BIGINT topic_id FK
+        VARCHAR code UK
+        VARCHAR name_th
+        ENUM type
+        DECIMAL weight
+        TINYINT min_score
+        TINYINT max_score
+    }
+
+    evidence_types {
+        INT id PK
+        VARCHAR code UK
+        VARCHAR name_th
+    }
+
+    indicator_evidence {
+        BIGINT indicator_id PK_FK
+        INT evidence_type_id PK_FK
+    }
+
+    assignments {
+        BIGINT id PK
+        BIGINT period_id FK
+        BIGINT evaluator_id FK
+        BIGINT evaluatee_id FK
+        INT dept_id FK
+    }
+
+    evaluation_results {
+        BIGINT id PK
+        BIGINT period_id FK
+        BIGINT evaluatee_id FK
+        BIGINT evaluator_id FK
+        BIGINT topic_id FK
+        BIGINT indicator_id FK
+        DECIMAL score
+        TINYINT value_yes_no
+        ENUM status
+    }
+
+    attachments {
+        BIGINT id PK
+        BIGINT period_id FK
+        BIGINT evaluatee_id FK
+        BIGINT indicator_id FK
+        INT evidence_type_id FK
+        VARCHAR file_name
+        VARCHAR mime_type
+        INT size_bytes
+    }
+
+    vocational_categories ||--o{ vocational_fields : "has"
+    vocational_categories ||--o{ departments : "categorizes"
+    org_groups ||--o{ departments : "groups"
+    org_groups ||--o{ users : "belongs"
+    departments ||--o{ users : "employs"
+    departments ||--o{ dept_fields : "offers"
+    departments ||--o{ assignments : "scoped"
+    vocational_fields ||--o{ dept_fields : "taught_in"
+    users ||--o{ assignments : "as_evaluator"
+    users ||--o{ assignments : "as_evaluatee"
+    users ||--o{ evaluation_results : "scores"
+    users ||--o{ evaluation_results : "scored"
+    users ||--o{ attachments : "uploads"
+    evaluation_periods ||--o{ assignments : "period"
+    evaluation_periods ||--o{ evaluation_results : "period"
+    evaluation_periods ||--o{ attachments : "period"
+    evaluation_topics ||--o{ indicators : "contains"
+    evaluation_topics ||--o{ evaluation_results : "topic"
+    indicators ||--o{ indicator_evidence : "requires"
+    indicators ||--o{ evaluation_results : "measures"
+    indicators ||--o{ attachments : "evidence"
+    evidence_types ||--o{ indicator_evidence : "type"
+    evidence_types ||--o{ attachments : "classified"
+    </pre
+      >
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <script>
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: "default",
+        er: { fontSize: 12 },
+      });
+    </script>
+  </body>
+</html>
